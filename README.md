@@ -111,7 +111,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest tests -q
 ```
 
-Tests use synthetic data. Optional external integration tests run only when their fixture paths are explicitly supplied through `RNA_SEQ_ANNOTATED_TEST_ROOT` or `RNA_SEQ_DELIVERY_TEST_ROOT`. Private fixtures are not part of this repository. GitHub Actions checks a fresh Python 3.12 installation on Linux and Windows; publishing the workflow does not imply it has already run on GitHub.
+Tests use synthetic data. Optional external integration tests run only when their fixture paths are explicitly supplied through `RNA_SEQ_ANNOTATED_TEST_ROOT` or `RNA_SEQ_DELIVERY_TEST_ROOT`. Private fixtures are not part of this repository. GitHub Actions checks a fresh Python 3.12 installation on Linux and Windows. Check the repository's Actions tab for the results of the latest commit.
 
 See [TEST_REPORT.md](TEST_REPORT.md) for the release checks and their limits. `scripts/build_release.py` builds a clean source folder and ZIP from an explicit file list and verifies their checksums.
 
@@ -119,6 +119,10 @@ Release checksums ignore CRLF/LF line-ending differences in text files; binary f
 
 Text locations: `app.py` for navigation/sidebar labels; `rnaseq/pages.py` for Start here; `load_ui.py` and `workflow_guide.py` for uploads; `methods.py` for calculations/references; `explore.py`, `radial_ui.py` and `export_ui.py` for plot controls. Source files use UTF-8.
 
-## Licensing
+## Public access and licensing
 
-Licensing is pending institutional review. No open-source license has been assigned. Review [LICENSING.md](LICENSING.md) before public distribution.
+The hosted RNA-seq Explorer is available for public use.
+
+No open-source license is granted for this project's source code. Public availability does not place the code in the public domain or grant additional permission to modify or redistribute it beyond applicable law and GitHub's terms. See [LICENSING.md](LICENSING.md).
+
+Third-party software and reference resources remain subject to their respective licenses and terms.
