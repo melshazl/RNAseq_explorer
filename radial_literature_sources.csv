@@ -1,0 +1,19 @@
+source_id,title,url,scope
+BL21_CARBON,BL21(DE3) carbon/energy reprogramming during recombinant protein production,https://doi.org/10.1002/eng2.12393,BL21(DE3); transcriptome/proteome; relevance of carbon and energy modules
+BL21_OXYGEN,Impact of dissolved oxygen on acetate accumulation and physiology of E. coli BL21,https://pubmed.ncbi.nlm.nih.gov/16099189/,BL21; oxygen and acetate study
+FOLDING,Heat-Shock Response Transcriptional Program Enables High-Yield and High-Quality Recombinant Protein Production,https://pmc.ncbi.nlm.nih.gov/articles/PMC4168666/,E. coli; protein-folding intervention
+FAB,RNA-seq reveals multifaceted gene expression response to Fab production in E. coli fed-batch processes,https://pmc.ncbi.nlm.nih.gov/articles/PMC10768439/,Recombinant Fab production; ribosome stalling and envelope stress
+DSB,Overexpression of E. coli oxidoreductases increases recombinant insulin-like growth factor-I accumulation,https://pmc.ncbi.nlm.nih.gov/articles/PMC19644/,Periplasmic disulfide folding; recombinant protein production
+DSB_SYSTEM,Overexpression of DsbC stabilizes multiple-disulfide recombinant protein transported to the periplasm,https://pmc.ncbi.nlm.nih.gov/articles/PMC92245/,DsbABCD; recombinant peroxidase
+OXIDATIVE,DNA Microarray-Mediated Transcriptional Profiling of the E. coli Response to Hydrogen Peroxide,https://pmc.ncbi.nlm.nih.gov/articles/PMC95351/,"K-12; oxidative-stress study, not a BL21 regulon validation"
+OSMOTIC,Time-Dependent Proteome Alterations under Osmotic Stress during Aerobic and Anaerobic Growth in E. coli,https://pmc.ncbi.nlm.nih.gov/articles/PMC1636219/,E. coli; osmotic-stress proteome
+NUTRIENTS,Sulfur and Nitrogen Limitation in E. coli K-12: Specific Homeostatic Responses,https://pmc.ncbi.nlm.nih.gov/articles/PMC545709/,"K-12; nutrient limitation, not a BL21 regulon validation"
+PHOSPHATE,Genome-Wide PhoB Binding and Gene Expression Profiles of Phosphate Starvation,https://pmc.ncbi.nlm.nih.gov/articles/PMC3465305/,E. coli; PhoB binding and expression study
+STRINGENT,Direct regulation of E. coli ribosomal protein promoters by ppGpp and DksA,https://pmc.ncbi.nlm.nih.gov/articles/PMC3078377/,E. coli; promoter regulation
+PSP,Stress-induced expression of the E. coli phage shock protein operon,https://pubmed.ncbi.nlm.nih.gov/1717346/,E. coli; psp operon regulation
+COLD,Genome-Wide Transcriptional Analysis of the Cold Shock Response in E. coli,https://pmc.ncbi.nlm.nih.gov/articles/PMC522181/,K-12; cold-shock transcriptome; expression also depends on growth phase
+IRON,Iron availability enhances cellular energetics while upregulating anaerobic respiratory chains,https://pmc.ncbi.nlm.nih.gov/articles/PMC9444934/,E. coli; iron and oxygen availability
+SOS,Identification of additional genes belonging to the LexA regulon in E. coli,https://doi.org/10.1046/j.1365-2958.2000.01826.x,E. coli; DNA-damage regulon
+RESCUE,Stalled ribosome rescue factors exert different roles depending on antibiotics in E. coli,https://pmc.ncbi.nlm.nih.gov/articles/PMC11721466/,"E. coli SE15; supports rescue-factor functions, not BL21 antibiotic-response predictions"
+GENBANK,Annotated reference nucleotide record AM946981.2,https://www.ncbi.nlm.nih.gov/nuccore/AM946981.2,BL21(DE3); exact locus/gene/product annotations used to check membership
+NOTEBOOK,Supplied Figure 17 curated gene sets,Local supplied Figure 17 notebook,Supplied Figure 17 notebook groups; not a published classification database

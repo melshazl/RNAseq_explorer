@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{font:14px/1.45 Arial,sans-serif;color:#17343b;--teal:#147d78;--line:#dce5e5;--muted:#60767b}*{box-sizing:border-box}body{margin:0;background:#fff}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #53b8ae;outline-offset:2px}button{border:1px solid var(--line);border-radius:8px;background:#fff;color:#17343b;padding:7px 10px}button:hover{background:#edf6f4;border-color:#94bcb5}button:disabled{opacity:.5;cursor:default}.primary{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover{background:#106a66;color:white}.toolbar{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fcfaf6;flex-wrap:wrap}.hint{flex:1;font-size:13px;color:var(--muted)}.toolbar label{font-size:12px;font-weight:bold}.toolbar select{max-width:min(400px,100%);border:1px solid var(--line);border-radius:7px;padding:7px;background:white}.stage{position:relative}.plot{width:100%;aspect-ratio:1300/1150;min-height:460px;max-height:1100px}.panel{position:absolute;z-index:10;width:min(470px,calc(100% - 24px));max-height:calc(100% - 24px);background:#fff;border:1px solid #c8dcd8;border-radius:14px;box-shadow:0 12px 42px #17343b30;overflow:hidden;animation:appear .12s ease-out;display:flex;flex-direction:column}.panel[hidden]{display:none}.panel[data-corner="top-left"]{top:12px;left:12px}.panel[data-corner="top-right"]{top:12px;right:12px}.panel[data-corner="bottom-left"]{bottom:12px;left:12px}.panel[data-corner="bottom-right"]{bottom:12px;right:12px}.panel.expanded{left:12px;right:12px;width:auto;max-height:none;box-shadow:0 0 0 100vmax #17343b25}.head{display:flex;align-items:flex-start;gap:8px;padding:14px 14px 10px;background:#fcfaf6;border-bottom:1px solid var(--line)}.heading{flex:1;min-width:0}.crumb{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);overflow-wrap:anywhere}h2{font-size:19px;line-height:1.2;margin:4px 0 6px;overflow-wrap:anywhere}.ring{font-size:12px;color:var(--muted)}.icon{font-size:17px;padding:2px 8px;min-height:30px}.scroll{overflow:auto;overscroll-behavior:contain;padding:12px 14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f6f5;border:1px solid #e4edeb;border-radius:9px;padding:8px}.stat strong{font-size:19px;display:block}.stat span{font-size:11px;color:var(--muted)}.note{font-size:12px;color:var(--muted);margin:10px 0}.controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.controls select,.controls input{border:1px solid var(--line);border-radius:7px;padding:7px;background:white;min-width:0}.controls select{flex:1;font-size:12px;max-width:100%}.search{margin-top:8px;width:100%;border:1px solid var(--line);border-radius:7px;padding:7px;background:white}table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0 4px}th{text-align:left;color:var(--muted);font-size:10px;white-space:nowrap}th,td{padding:8px 5px;border-bottom:1px solid #e8eeee;vertical-align:top}th:first-child,td:first-child{padding-left:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.gene{min-width:90px;max-width:240px}summary{cursor:pointer;overflow-wrap:anywhere}.gene-name{font-weight:bold}.track{height:4px;border-radius:3px;background:#ecf0f3;margin:5px 0 2px}.fill{height:4px;border-radius:3px;min-width:1px}.small{font-size:10px;color:var(--muted)}dl{margin:8px 0;font-size:11px;max-height:240px;overflow:auto}dt{font-weight:bold;color:var(--muted);overflow-wrap:anywhere}dd{margin:0 0 5px;overflow-wrap:anywhere}.status{border-radius:5px;background:#f1f6f5;padding:2px 5px;font-size:10px}.foot{padding:10px 14px;background:#fcfaf6;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.foot span{font-size:11px;flex:1;color:var(--muted)}.empty{text-align:center;background:#f5f8f7;border-radius:8px;padding:16px;font-size:12px;color:var(--muted)}.more[hidden]{display:none}.error{color:#a12727;padding:16px}button.more{display:block;width:100%;margin-top:8px}@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.panel{animation:none}}@media(max-width:600px){.panel{left:8px;right:8px;width:auto;max-height:none}.toolbar select{width:100%;max-width:100%}.toolbar label{width:100%}.hint{flex-basis:100%}.plot{min-height:520px}.scroll{padding:10px}.head{padding:10px}.stat strong{font-size:17px}}
+</style></head><body>
+<div class="toolbar"><span class="hint">Click a colored bar to inspect its genes. Click an empty track to inspect a zero response.</span><label for="bar-picker">Or choose a bar</label><select id="bar-picker"><option value="">Inspect a bar...</option></select></div>
+<div class="stage" id="stage"><div id="plot" class="plot" aria-label="Interactive radial gene map"></div>
+<section class="panel" id="inspector" role="region" aria-labelledby="subclass-title" hidden>
+<header class="head"><div class="heading"><div id="parent-label" class="crumb"></div><h2 id="subclass-title"></h2><div id="ring-label" class="ring"></div></div><button id="expand" class="icon" aria-label="Expand gene inspector" title="Expand">&#x2922;</button><button id="close" class="icon" aria-label="Close gene inspector" title="Close (Escape)">&times;</button></header>
+<div class="scroll"><div class="stats"><div class="stat"><strong id="selected-count"></strong><span>counted in this bar</span></div><div class="stat"><strong id="measured-count"></strong><span>measured genes</span></div><div class="stat"><strong id="selected-percent"></strong><span>of measured genes</span></div></div>
+<div class="controls"><select id="scope" aria-label="Which genes to show"><option value="selected">Counted in this bar</option><option value="measured">All measured genes</option><option value="all">Full subclass, including unavailable genes</option></select><select id="sort" aria-label="Rank genes by"><option value="change">Largest change first</option><option value="evidence">Strongest evidence first</option><option value="name">Gene name A-Z</option></select></div><input id="search" class="search" type="search" placeholder="Find a gene or ID..." aria-label="Find a gene or ID">
+<div id="table-area"></div><button id="more" class="more" hidden>Show more genes</button></div>
+<footer class="foot"><span id="row-count" aria-live="polite"></span><button id="export" class="primary">Export filtered genes (CSV)</button></footer></section></div>
+<script id="radial-figure" type="application/json">__RADIAL_FIGURE__</script><script id="radial-genes" type="application/json">__RADIAL_GENES__</script>
+<script>__PLOTLY_LIBRARY__</script>
+<script>
+'use strict';
+const figure=JSON.parse(document.getElementById('radial-figure').textContent), model=JSON.parse(document.getElementById('radial-genes').textContent);
+const $=id=>document.getElementById(id), plot=$('plot'), panel=$('inspector'), stage=$('stage');
+const regions=figure.layout.meta.radial_inspection_regions, groups=model.groups;
+let active=null,shown=[],visibleLimit=40,returnFocus=null;
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+const number=(v,digits=3)=>!finite(v)?'\u2014':v===0?'0':(Math.abs(v)<.001||Math.abs(v)>=1e6)?v.toExponential(2):new Intl.NumberFormat('en-US',{maximumFractionDigits:digits}).format(v);
+function text(tag,value,cls){const node=document.createElement(tag);node.textContent=value??'\u2014';if(cls)node.className=cls;return node;}
+function allRows(){return groups[active.group].rows;}
+function filtered(){const q=$('search').value.trim().toLowerCase(),scope=$('scope').value;
+ const rows=allRows().filter(r=>(scope==='all'||scope==='measured'&&r.measured||scope==='selected'&&r[active.direction+'_selected'])&&(!q||[r.display_gene,r.gene_id,r.catalogue_gene_id].some(v=>String(v??'').toLowerCase().includes(q))));
+ const value=r=>$('sort').value==='evidence'?(finite(r[model.metric])?r[model.metric]:Infinity):-(finite(r.log2FoldChange)?Math.abs(r.log2FoldChange):-Infinity);
+ return rows.sort((a,b)=>($('sort').value==='name'?0:value(a)-value(b))||String(a.display_gene).localeCompare(String(b.display_gene))||String(a.gene_id).localeCompare(String(b.gene_id)));
+}
+function draw(){shown=filtered();const group=groups[active.group],area=$('table-area');area.replaceChildren();
+ $('row-count').textContent=shown.length+' of '+group.rows.length+' genes match; '+Math.min(shown.length,visibleLimit)+' displayed';$('export').disabled=!shown.length;
+ if(!shown.length){area.append(text('div',$('scope').value==='selected'?'No genes meet the cutoffs in this direction. Choose All measured genes to inspect the rest.':'No genes match this view. Try clearing the search or choosing Full subclass.','empty'));$('more').hidden=true;return;}
+ const table=document.createElement('table'),head=document.createElement('tr');['#','Gene / change size','log2FC',model.metric==='padj'?'FDR':'p-value'].forEach((v,i)=>head.append(text('th',v,i>1?'num':'')));table.append(head);
+ const maxChange=Math.max(...group.rows.filter(r=>r.measured).map(r=>Math.abs(r.log2FoldChange)),1e-12);
+ for(const [i,row] of shown.slice(0,visibleLimit).entries()){
+  const tr=document.createElement('tr');tr.append(text('td',i+1,'small'));const cell=document.createElement('td');cell.className='gene';cell.append(text('span',row.display_gene,'gene-name'));
+  const track=document.createElement('div');track.className='track';const fill=document.createElement('div');fill.className='fill';fill.style.width=(row.measured?100*Math.abs(row.log2FoldChange)/maxChange:0)+'%';fill.style.background=row.log2FoldChange>=0?model.colors.higher:model.colors.lower;track.append(fill);cell.append(track);
+  tr.append(cell,text('td',number(row.log2FoldChange),'num'),text('td',number(row[model.metric]),'num'));table.append(tr);
+ }
+ area.append(table);$('more').hidden=shown.length<=visibleLimit;$('more').textContent='Show '+Math.min(40,shown.length-visibleLimit)+' more genes';
+}
+function placePanel(){
+ const rect=stage.getBoundingClientRect();let visibleTop=0,visibleBottom=rect.height;
+ // Keep the card in the visible part of this app embed, including a scrolled page.
+ try{const host=window.frameElement?.getBoundingClientRect();if(host){visibleTop=Math.max(0,64-host.top-rect.top);visibleBottom=Math.min(rect.height,window.parent.innerHeight-16-host.top-rect.top);}}catch(_error){}
+ if(visibleBottom-visibleTop<260){visibleTop=0;visibleBottom=rect.height;}
+ const fill=panel.classList.contains('expanded')||rect.width<=600,upper=fill||panel.dataset.corner.startsWith('top');
+ panel.style.top=upper?(visibleTop+12)+'px':'auto';panel.style.bottom=fill||!upper?(rect.height-visibleBottom+12)+'px':'auto';
+ panel.style.maxHeight=Math.max(240,visibleBottom-visibleTop-24)+'px';
+}
+function inspect(region,corner){const start=performance.now();active=region;returnFocus=document.activeElement;panel.hidden=false;panel.dataset.corner=corner||region.corner||'top-right';
+ const g=groups[region.group],d=region.direction;$('parent-label').textContent=g.parent;$('subclass-title').textContent=g.child;$('ring-label').textContent=g.ring+(g.description?': '+g.description:'')+' \u00b7 '+model.names[d];
+ $('selected-count').textContent=g[d];$('measured-count').textContent=g.measured;$('selected-percent').textContent=g.measured?number(100*g[d]/g.measured,1)+'%':'Unavailable';
+ panel.style.borderTop='4px solid '+model.colors[d];$('scope').value='selected';$('search').value='';visibleLimit=40;$('bar-picker').value=region.id;draw();placePanel();Plotly.Fx.unhover(plot);panel.dataset.openMs=(performance.now()-start).toFixed(2);
+}
+function close(){panel.hidden=true;panel.classList.remove('expanded');$('expand').setAttribute('aria-label','Expand gene inspector');$('expand').textContent='\u2922';active=null;$('bar-picker').value='';if(returnFocus&&returnFocus.focus)returnFocus.focus({preventScroll:true});}
+$('close').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();close();}});
+$('expand').onclick=()=>{const expanded=panel.classList.toggle('expanded');$('expand').textContent=expanded?'\u2921':'\u2922';$('expand').setAttribute('aria-label',expanded?'Shrink gene inspector':'Expand gene inspector');placePanel();};
+for(const id of ['scope','sort'])$(id).onchange=()=>{visibleLimit=40;draw();};$('search').oninput=()=>{visibleLimit=40;draw();};$('more').onclick=()=>{visibleLimit+=40;draw();};
+for(const region of regions){const g=groups[region.group],option=document.createElement('option');option.value=region.id;option.textContent=g.ring+' \u00b7 '+g.parent+' / '+g.child+' \u00b7 '+model.names[region.direction]+' ('+g[region.direction]+')';$('bar-picker').append(option);}
+$('bar-picker').onchange=()=>{const region=regions.find(r=>r.id===$('bar-picker').value);if(region)inspect(region);else close();};
+function csv(rows){const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';return '\ufeff'+[keys.map(quote).join(','),...rows.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');}
+function exportRows(){const g=groups[active.group],ring=g.ring+(g.description?': '+g.description:'');return shown.map(r=>{
+ const direction=!r.measured?'Not measured':r.higher_selected?model.names.higher:r.lower_selected?model.names.lower:'Not selected';
+ return {gene_id:r.catalogue_gene_id||r.source_gene_id||r.gene_id,gene_name:r.gene||r.catalogue_gene||'',parent_class:g.parent,child_class:g.child,log2FC:r.log2FoldChange,FDR:r.padj,bar:g.time+' | '+ring+' | '+direction};
+});}
+$('export').onclick=()=>{const g=groups[active.group],rows=exportRows();
+ const blob=new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=('genes_'+g.ring+'_'+g.child+'_'+active.direction).replace(/[^a-zA-Z0-9._-]+/g,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+// Data-space hit testing uses the actual Plotly drag rectangle. It also makes
+// short/zero bars inspectable via their quiet track, without changing exports.
+let down=null;
+plot.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};},true);
+document.addEventListener('pointerup',e=>{const origin=down;down=null;if(!origin||Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>5)return;
+ const box=plot.querySelector('.nsewdrag')?.getBoundingClientRect();if(!box||!box.width||!box.height)return;
+ const xRange=plot._fullLayout.xaxis.range,yRange=plot._fullLayout.yaxis.range;
+ const x=xRange[0]+(e.clientX-box.left)/box.width*(xRange[1]-xRange[0]),y=yRange[1]-(e.clientY-box.top)/box.height*(yRange[1]-yRange[0]);
+ const radius=Math.hypot(x,y),angle=(Math.atan2(x,y)+2*Math.PI)%(2*Math.PI);
+ const region=regions.find(r=>radius>=r.inner&&radius<=r.outer&&angle>=r.start&&angle<=r.end);
+ if(region)inspect(region);
+},true);
+const originalWidth=figure.layout.width,originalHeight=figure.layout.height;delete figure.layout.width;delete figure.layout.height;figure.layout.autosize=true;figure.layout.dragmode=false;
+plot.style.aspectRatio=originalWidth+'/'+originalHeight;
+Plotly.newPlot(plot,figure.data,figure.layout,{displayModeBar:false,displaylogo:false,responsive:true,scrollZoom:false}).then(()=>{
+ document.body.dataset.ready='true';const observer=new ResizeObserver(()=>{Plotly.Plots.resize(plot);if(active)placePanel();});observer.observe(plot);
+}).catch(error=>{plot.replaceChildren(text('div','The interactive map could not be drawn. Please reload this page. '+error.message,'error'));});
+</script></body></html>

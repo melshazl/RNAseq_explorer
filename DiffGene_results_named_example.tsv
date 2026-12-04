@@ -1,0 +1,4 @@
+ID	baseMean	log2FoldChange	pvalue	padj
+dnaK	100	1.5	0.001	0.01
+dnaJ	80	-1.0	0.002	0.02
+gltP	60	0.1	0.5	0.8

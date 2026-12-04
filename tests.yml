@@ -1,0 +1,28 @@
+name: Application checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Check dependency consistency
+        run: python -m pip check
+      - name: Ensure Chrome is available for image exports
+        run: python -c "import shutil, pathlib; import plotly.io as pio; found = shutil.which('google-chrome') or shutil.which('chromium') or pathlib.Path('C:/Program Files/Google/Chrome/Application/chrome.exe').is_file(); pio.get_chrome() if not found else None"
+      - name: Run tests
+        run: python -m pytest tests -q
+      - name: Build and verify the source release
+        run: python scripts/build_release.py --output ../verified-release

@@ -1,0 +1,11 @@
+{
+  "accession": "AM946981.2",
+  "organism": "Escherichia coli BL21(DE3)",
+  "reference_sha256": "b16463ee74be8008b0189cd4916eee90bcf2a0c8cdd00dd026a3d38deba584a2",
+  "review_date": "2026-11-17",
+  "classes": 16,
+  "subclasses": 47,
+  "unique_loci": 574,
+  "unmatched_candidates": 35,
+  "membership_rule": "Only named features in AM946981.2; explicit aliases only. Exact locus IDs are retained. Literature motivates functional subsets and does not imply BL21 regulon validation."
+}

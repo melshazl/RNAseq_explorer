@@ -1,0 +1,6 @@
+sample_id,condition,time,biological_sample_id,cultivation_id
+R2_S2_1,example_A,example_time_1,cultureA_time1,cultureA
+R2_S2_2,example_A,example_time_1,cultureA_time1,cultureA
+R2_S2_3,example_A,example_time_1,cultureA_time1,cultureA
+R3_S2_1,example_B,example_time_1,cultureB_time1,cultureB
+R3_S2_3,example_B,example_time_1,cultureB_time1,cultureB
