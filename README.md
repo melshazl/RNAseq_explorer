@@ -115,14 +115,6 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the release checks and their limits. `s
 
 Text locations: `app.py` for navigation/sidebar labels; `rnaseq/pages.py` for Start here; `load_ui.py` and `workflow_guide.py` for uploads; `methods.py` for calculations/references; `explore.py`, `radial_ui.py` and `export_ui.py` for plot controls. Source files use UTF-8.
 
-## Public access and licensing
+## Licensing
 
-The hosted RNA-seq Explorer is available for public use.
-
-No open-source license has been granted for this project's source
-code. Licensing remains pending institutional review. Public access
-to the repository does not grant additional permission to redistribute
-or modify the code beyond applicable law and GitHub's terms.
-
-Third-party software and reference resources remain subject to their
-respective licenses and terms.
+Licensing is pending institutional review. No open-source license has been assigned. Review [LICENSING.md](LICENSING.md) before public distribution.

@@ -46,8 +46,8 @@
     "rnaseq/data.py": "f26f8b253724768bd42cf9e440b9c0f33ad9e3cc0a7b1bcab96e1fa8e5212057",
     "rnaseq/differential.py": "31555aa2a605fd8a3cbfd79eb323569de26de99fdb846009d725dfff70c148bb",
     "rnaseq/explore.py": "c63fdd1dfd88f33cd1ea5db312f605e6037936df8d75404ef811318dadbbde75",
-    "rnaseq/export_ui.py": "e072240c1d3e5870bcfd1c92a00107b691375d40f730525d97525a2a2a18d800",
-    "rnaseq/figure_export.py": "66b47141e823be36290b20d557e6e8ab48d62c6b0d32274f993fcd70c9b0538c",
+    "rnaseq/export_ui.py": "0714081a860f442a9ecc7142b1fa11c36b41d5391aa25ce7506b52b487b06211",
+    "rnaseq/figure_export.py": "f9ba65992c6691a087b9a8057931e9b2b69429e2c169a476f9d36d4d64b310a3",
     "rnaseq/grid.py": "db63e0dd33ba27a34c079799218e3637db33a8774e110ed3571a9a4f11580053",
     "rnaseq/grid_ui.py": "e3dc0ba869f7b858175851cb0a581f38e1924a17552a0780b7b90312bb131903",
     "rnaseq/import_checks.py": "bc0231d779ac45f58de8101bb1f1e6e33821968d71d696bf3d84d80690b77d2d",
@@ -60,7 +60,7 @@
     "rnaseq/plot_requirements.py": "251a2851d4510ff51d5aeeb6f3a2b07d7458a5b6f70e84096ade56342312e2ff",
     "rnaseq/plots.py": "2ec5ae7f44268ab8b846959c8ca1e99a1eff3a53eab9ecb1ed6c1bb52ab593a6",
     "rnaseq/provider.py": "efda6837f188cc22e33aedc85b1d98ce17a821a68971798e25c3af436f28b24f",
-    "rnaseq/radial.py": "20e4334a969375cb2a4d54fe3510376a7b4af42c8566904a187d04c76962a007",
+    "rnaseq/radial.py": "7619674dec8be253c24186a247bf1606de280febee86424f0ee5fc2976993e5c",
     "rnaseq/radial_inspection.py": "15d7345ca1ddfc3e44c7827c62899fa5bd3c3c1740b16c76f007a13a480ce3c6",
     "rnaseq/radial_inspector.html": "9b91f522fec2db4a6333051497d6798ab0a8a5b9f1a8b80733923c9137205d8e",
     "rnaseq/radial_ui.py": "4b4a11fb1c1008571f5ff4f29b29cdaeb88650eb2eaf25e0230d562b8e789e37",
@@ -84,9 +84,9 @@
     "tests/test_data.py": "d7197f8e37c0cbc63caeeb487a953a519df586683f00456976e699dffa092664",
     "tests/test_delivery.py": "55d915efd0e8fb81447ec09409f789c579a9a09ad65d8cfce980e014d1733f62",
     "tests/test_differential.py": "b82769e5777d593c7f765506078fc83b04153301de94f0eef630cf2e539f87af",
-    "tests/test_export_editor_ui.py": "8cd687993c1c49afd7106359102a86180a688f6ce185e27e5e938b02db5c557e",
+    "tests/test_export_editor_ui.py": "52ce9960f5740d13cd0a89c8c97266322cca38532fe93db09f486db3be260cdd",
     "tests/test_exports.py": "87197966911fac37318ea7334ed6c0c7145a7c0107817189c5f67c25d27d2c34",
-    "tests/test_figure_export.py": "df1cc9906e5fc8284733bf80988170752b5ce03833f9eb0aeb4bafc429f76cf4",
+    "tests/test_figure_export.py": "c0d7fc62f1462d95274081ab29df583c0130e96c63be9f9c4c440ab55a336853",
     "tests/test_grid.py": "b8dc9d1f9ba2750b2f8a9ba6627f8e4b2779708fffd63dd98251c81fbb92a44d",
     "tests/test_input_help.py": "b31bd641a1c98f12cb3874bc9d174d47437d631f588b5ce093ed0646a0193acf",
     "tests/test_interpretation_controls.py": "383c92f932cc5cb0d9facaea96848a263823df6118ba4286aec7dad7f057de95",
@@ -101,7 +101,8 @@
     "tests/test_replicate_ui.py": "5d6c095daad9ec91c5c0f74a6e59b5e4428533d7ab66049b99803da4ed8ef80f",
     "tests/test_replicates.py": "38666f304383a589e0c9c8a36f86d89bf445f8a82d7b217704961331da6aec05",
     "tests/test_review_updates.py": "779eb7c5a6ddbbb1a9c03e544de1e9f629a6cbcfb5e796e274ecaa03601fc7f9",
-    "tests/test_supplied_names.py": "2a7acfb261deeea975a05aecc79f36329eeecbf31bd21b9ea9e5f5cca7c202af"
+    "tests/test_supplied_names.py": "2a7acfb261deeea975a05aecc79f36329eeecbf31bd21b9ea9e5f5cca7c202af",
+    "scripts/refresh_manifest.py": "43a0e302e0fd3b3f37f4b481bd3f5c93c1066da5b36ecad11a39f8fe031a4b39"
   },
   "licensing": "Pending institutional review"
 }

@@ -58,3 +58,23 @@ def test_slice_dialog_stages_changes_until_apply():
     assert a.session_state.radial_figure_json==before
     assert a.button(key='radial_apply_slices')
     assert a.button(key='radial_cancel_slices')
+
+
+def test_bulk_editor_legend_controls_are_available_and_applied():
+    code="""from rnaseq.data import load_results
+from rnaseq.plots import volcano
+from rnaseq.export_ui import figure_export_dialog
+r=load_results('examples/results.csv')
+figure_export_dialog([{'key':str(i),'label':'Panel '+str(i),'figure':volcano(r.data),'data':r.data} for i in range(2)],'legend-test',{})
+"""
+    a=AppTest.from_string(code,default_timeout=45).run()
+    next(x for x in a.selectbox if x.label=='What would you like to download?').set_value('all_individual').run()
+    assert not a.exception
+    next(x for x in a.checkbox if x.label=='Show legend (color key)').set_value(False)
+    next(x for x in a.selectbox if x.label=='Legend position').set_value('custom')
+    next(x for x in a.number_input if x.label=='Horizontal position (%)').set_value(25.)
+    next(x for x in a.text_input if x.label=='Legend heading (optional)').set_value('Response')
+    next(x for x in a.button if x.label=='Update preview').click().run()
+    assert not a.exception and not a.error
+    style=a.session_state.export_editor_applied['style']
+    assert style.legend is False and style.legend_x==.25 and style.legend_title=='Response'

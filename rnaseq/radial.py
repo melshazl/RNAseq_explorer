@@ -209,12 +209,12 @@ def radial_figure(summary,higher='#2980B9',lower='#C0392B',names=('Higher','Lowe
         annotate(left,cursor,line,size=body_font,xanchor='left',yanchor='top',name='ring_legend_'+str(i))
         cursor-=(len(lines)*body_font*1.3+gap_pixels)*units_per_pixel
     add_shape(type='line',x0=0,y0=-inner*.5,x1=0,y1=inner*.5,line=dict(color='#D7DEE6',width=1))
-    annotate(right,top,'<b>Ring bars</b>',size=13,xanchor='left')
+    annotate(right,top,'<b>Ring bars</b>',size=13,xanchor='left',name='radial_color_key_heading')
     for i,(color,name) in enumerate([(higher,names[0]),(lower,names[1])]):
         yy=top-.7-i*.6
-        add_shape(type='rect',x0=right,y0=yy-.12,x1=right+.27,y1=yy+.12,fillcolor=color,line=dict(width=0))
+        add_shape(type='rect',x0=right,y0=yy-.12,x1=right+.27,y1=yy+.12,fillcolor=color,line=dict(width=0),name='radial_color_key_swatch_'+str(i))
         label='<br>'.join(esc(v) for v in textwrap.wrap(name,23))
-        annotate(right+.4,yy,label,size=11,xanchor='left')
+        annotate(right+.4,yy,label,size=11,xanchor='left',name='radial_color_key_label_'+str(i))
     annotate(right,top-2.3,'Bar height and label =<br>percentage of measured genes<br>in the selected direction.<br><br>Missing measurements are<br>unavailable, not zero response.',size=10,xanchor='left',yanchor='top')
     fig.update_layout(shapes=shapes,annotations=annotations,template='plotly_white',separators='.,',width=canvas_width,height=canvas_height,title=dict(text=esc(title),x=.5,xanchor='center',font=dict(size=23,color='#17202A')),margin=dict(l=90,r=90,t=100,b=60),showlegend=False,hovermode='closest',xaxis=dict(visible=False,range=[-limit,limit],constrain='domain'),yaxis=dict(visible=False,range=[-limit,limit],scaleanchor='x',scaleratio=1),plot_bgcolor='white',paper_bgcolor='white')
     fig.update_layout(meta={'radial_inspection_regions':inspection_regions})

@@ -10,7 +10,7 @@ from .performance import fingerprint
 
 def export_editor_button(sources,context,provenance=None):
     st.subheader('Style and export')
-    st.caption('Open the editor to adjust dimensions, text, colors, axes and resolution. Preview the actual export before downloading a figure or the whole selection.')
+    st.caption('Open the editor to adjust dimensions, text, legends, colors, axes and resolution. Preview the actual export before downloading a figure or the whole selection.')
     if st.button('Open figure export editor',key='open_export_editor',icon=':material/tune:'):
         figure_export_dialog(sources,context,provenance or {})
 
@@ -66,7 +66,7 @@ def figure_export_dialog(sources,context,provenance):
     with controls:
         with st.container(height=650):
             with st.form(key('form'),border=False):
-                size,text,axes,appearance=st.tabs(['Size & file','Text','Plot range','Colors & spacing'])
+                size,text,legend_tab,axes,appearance=st.tabs(['Size & file','Text','Legend','Plot range','Colors & spacing'])
                 # Values for controls that do not apply to a circular plot stay unchanged.
                 base_pt,title_pt,axis_pt,tick_pt,legend_pt,annotation_pt=initial.text_pt,initial.title_pt,initial.axis_pt,initial.tick_pt,initial.legend_pt,initial.annotation_pt
                 radial_scale,legend,placement=initial.radial_label_scale,initial.legend,initial.legend_position
@@ -91,19 +91,40 @@ def figure_export_dialog(sources,context,provenance):
                     title_pt=st.number_input('Plot title size (pt)',3.,40.,float(initial.title_pt),.5,key=key('title_font'))
                     if is_radial:
                         radial_scale=st.slider('Ring and center text size (%)',50.,180.,float(initial.radial_label_scale),5.,key=key('radial_scale'),help='100% keeps the current proportions. Increase this to make the ring labels, class names and center text larger together.')
-                        st.caption('Ring labels and center text resize together so they stay in proportion. Edit their wording under Choose files, titles and order. The color key stays in the center.')
+                        st.caption('Ring labels and center text resize together so they stay in proportion. Edit their wording under Choose files, titles and order. Move or hide the color key in the Legend tab.')
                     else:
                         a,b=st.columns(2)
                         axis_pt=a.number_input('Axis names (pt)',3.,30.,float(initial.axis_pt),.5,key=key('axis_font'),help='The names below and beside the plot, such as log2 fold change.')
                         tick_pt=b.number_input('Axis numbers (pt)',3.,30.,float(initial.tick_pt),.5,key=key('tick_font'),help='The numbers or sample names along the axes.')
-                        legend_pt=a.number_input('Color key text (pt)',3.,30.,float(initial.legend_pt),.5,key=key('legend_font'),help='The key explains what each color represents, for example Higher and Lower.')
                         annotation_pt=b.number_input('Gene labels (pt)',3.,30.,float(initial.annotation_pt),.5,key=key('annotation_font'),help='Gene names and other labels inside or above the plot.')
                         x_title=st.text_input('Horizontal axis name (X, optional)',initial.x_title,key=key('x_title'),help='Leave empty to keep the current axis name.')
                         y_title=st.text_input('Vertical axis name (Y, optional)',initial.y_title,key=key('y_title'),help='Leave empty to keep the current axis name.')
-                        legend=st.checkbox('Show color key',value=initial.legend,key=key('legend'))
-                        placement=st.selectbox('Color key position',['below','above','right','inside'],format_func=lambda v:{'below':'Below the plot','above':'Above the plot','right':'To the right','inside':'Inside the plot'}[v],index=['below','above','right','inside'].index(initial.legend_position),key=key('legend_position'))
                         with st.expander('More text settings'):
                             base_pt=st.number_input('Other text (pt)',3.,30.,float(initial.text_pt),.5,key=key('font'),help='Default size for text not covered by the controls above.')
+                with legend_tab:
+                    legend=st.checkbox('Show legend (color key)',value=initial.legend,key=key('legend'))
+                    st.caption('The legend explains the colors. Place it outside the plot to avoid covering points. These settings apply to every figure in a ZIP; use the preview selector to check each one.')
+                    positions={'below':'Below the plot','above':'Above the plot','right':'Outside, right','left':'Outside, left','inside':'Inside, top right','top_left':'Inside, top left','bottom_left':'Inside, bottom left','bottom_right':'Inside, bottom right','center':'Inside, center','custom':'Choose exact position'}
+                    placement=st.selectbox('Legend position',list(positions),format_func=lambda v:positions[v],index=list(positions).index(initial.legend_position),key=key('legend_position'))
+                    orientation=st.selectbox('Arrange legend entries',['auto','h','v'],format_func=lambda v:{'auto':'Use position default','h':'In a row','v':'In a column'}[v],index=['auto','h','v'].index(initial.legend_orientation),key=key('legend_orientation'))
+                    legend_title=st.text_input('Legend heading (optional)',initial.legend_title,key=key('legend_title'))
+                    a,b=st.columns(2)
+                    legend_pt=a.number_input('Legend text size (pt)',3.,30.,float(initial.legend_pt),.5,key=key('legend_font'))
+                    legend_text_color=b.color_picker('Legend text color',initial.legend_text_color,key=key('legend_text_color'))
+                    a,b=st.columns(2)
+                    legend_background=a.color_picker('Legend background',initial.legend_background,key=key('legend_background'))
+                    legend_border_color=b.color_picker('Legend border color',initial.legend_border_color,key=key('legend_border_color'))
+                    legend_background_opacity=st.slider('Legend background visibility',0.,1.,float(initial.legend_background_opacity),.05,key=key('legend_background_opacity'),help='0 is transparent; 1 is solid. A solid background can make the key easier to read.')
+                    legend_border_width=st.number_input('Legend border thickness',0.,5.,float(initial.legend_border_width),.5,key=key('legend_border_width'))
+                    st.caption('Edit the entry names and colors in Colors & spacing. A plot with a continuous color scale keeps its separate scale bar; these controls change the legend for named groups.')
+                    with st.expander('Exact legend position'):
+                        st.caption('Used with Choose exact position. Left to right: 0 to 100%; bottom to top: 0 to 100%. Values outside that range place the legend outside the plotting area. Increase the figure margins if needed, then check the preview.')
+                        a,b=st.columns(2)
+                        legend_x=a.number_input('Horizontal position (%)',-200.,300.,float(initial.legend_x*100),1.,key=key('legend_x'))/100
+                        legend_y=b.number_input('Vertical position (%)',-200.,300.,float(initial.legend_y*100),1.,key=key('legend_y'))/100
+                        legend_xanchor=a.selectbox('Align horizontally by',['left','center','right'],index=['left','center','right'].index(initial.legend_xanchor),key=key('legend_xanchor'))
+                        legend_yanchor=b.selectbox('Align vertically by',['top','middle','bottom'],index=['top','middle','bottom'].index(initial.legend_yanchor),key=key('legend_yanchor'))
+                    if is_radial:st.caption('For radial exports, this moves the Higher/Lower color key. Ring names and the explanation remain in the center.')
                 with axes:
                     if is_radial:
                         st.info('Circular plots do not have horizontal or vertical axes. Use Text for label sizes and Colors & spacing for colors and the space around the figure.')
@@ -166,7 +187,7 @@ def figure_export_dialog(sources,context,provenance):
                     for row in colors.to_dict('records'):
                         if not re.fullmatch('#[0-9a-fA-F]{6}',str(row['Color'])):raise ValueError('Enter each series color as six-digit hex, such as #2980B9.')
                         series.append((str(row['Series']),str(row['Color']),str(row['Legend label'])))
-                style=ExportStyle(width_cm=width,height_cm=height,dpi=int(dpi),format=fmt.lower(),family=family,text_pt=base_pt,title_pt=title_pt,axis_pt=axis_pt,tick_pt=tick_pt,legend_pt=legend_pt,annotation_pt=annotation_pt,radial_label_scale=radial_scale,title=title,x_title=x_title,y_title=y_title,axis_mode=['all','focus','custom'][modes.index(mode)],focus_percent=percentile,x_min=_optional_number(x_min,'X minimum'),x_max=_optional_number(x_max,'X maximum'),y_min=_optional_number(y_min,'Y minimum'),y_max=_optional_number(y_max,'Y maximum'),x_scale=x_scale,y_scale=y_scale,symmetric_x=symmetric,grid=grid,legend=legend,legend_position=placement,point_pt=point,opacity=opacity,line_pt=line,background=background,transparent=transparent,margin_left_mm=left,margin_right_mm=right,margin_top_mm=top,margin_bottom_mm=bottom,series=tuple(series))
+                style=ExportStyle(width_cm=width,height_cm=height,dpi=int(dpi),format=fmt.lower(),family=family,text_pt=base_pt,title_pt=title_pt,axis_pt=axis_pt,tick_pt=tick_pt,legend_pt=legend_pt,annotation_pt=annotation_pt,radial_label_scale=radial_scale,title=title,x_title=x_title,y_title=y_title,axis_mode=['all','focus','custom'][modes.index(mode)],focus_percent=percentile,x_min=_optional_number(x_min,'X minimum'),x_max=_optional_number(x_max,'X maximum'),y_min=_optional_number(y_min,'Y minimum'),y_max=_optional_number(y_max,'Y maximum'),x_scale=x_scale,y_scale=y_scale,symmetric_x=symmetric,grid=grid,legend=legend,legend_position=placement,legend_orientation=orientation,legend_title=legend_title,legend_x=legend_x,legend_y=legend_y,legend_xanchor=legend_xanchor,legend_yanchor=legend_yanchor,legend_text_color=legend_text_color,legend_background=legend_background,legend_background_opacity=legend_background_opacity,legend_border_color=legend_border_color,legend_border_width=legend_border_width,point_pt=point,opacity=opacity,line_pt=line,background=background,transparent=transparent,margin_left_mm=left,margin_right_mm=right,margin_top_mm=top,margin_bottom_mm=bottom,series=tuple(series))
             else:style=previous['style']
             token=fingerprint((context,preview_key,asdict(style)))
             if not current or current['token']!=token:

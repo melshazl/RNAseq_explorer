@@ -78,7 +78,7 @@ def test_radial_geometry_is_preserved_in_export():
     source=radial_figure(summary);fig,notes=format_figure(source,ExportStyle(width_cm=16,height_cm=16))
     assert list(fig.layout.xaxis.range)==list(source.layout.xaxis.range)
     assert list(fig.layout.yaxis.range)==list(source.layout.yaxis.range)
-    assert len(fig.layout.shapes)==len(source.layout.shapes)
+    assert len(fig.layout.shapes)==len(source.layout.shapes)-2
     assert fig.layout.yaxis.scaleanchor=='x'
     assert not notes
 
@@ -108,6 +108,63 @@ def test_radial_bar_colors_and_labels_match_the_center_legend():
     source=radial_figure(summary)
     fig,_=format_figure(source,ExportStyle(series=(('Higher','#00FF00','Up'),('Lower','#FF0000','Down'))))
     assert fig.data[0].name=='Up' and fig.data[0].fillcolor=='#00FF00'
-    assert any(a.text=='Up' for a in fig.layout.annotations)
-    swatches=[s for s in fig.layout.shapes if s.type=='rect']
-    assert swatches[0].fillcolor=='#00FF00' and swatches[1].fillcolor=='#FF0000'
+    assert fig.layout.showlegend and fig.data[0].showlegend
+    assert not any(str(a.name).startswith('radial_color_key') for a in fig.layout.annotations)
+    assert not any(s.type=='rect' for s in fig.layout.shapes)
+
+
+@pytest.mark.parametrize('position',['below','above','left','right','inside','top_left','bottom_left','bottom_right','center','custom'])
+def test_legend_positions_and_source_data_are_preserved(position):
+    source=example();before=source.to_json()
+    fig,_=format_figure(source,ExportStyle(legend_position=position,legend_orientation='h',legend_title='Direction',legend_x=.2,legend_y=.3,legend_border_width=1,legend_background_opacity=.5))
+    assert fig.layout.showlegend
+    assert fig.layout.legend.orientation=='h'
+    assert fig.layout.legend.title.text=='Direction'
+    assert fig.layout.legend.borderwidth==1
+    assert fig.layout.legend.bgcolor=='rgba(255,255,255,0.5)'
+    if position=='custom':assert (fig.layout.legend.x,fig.layout.legend.y)==(.2,.3)
+    assert source.to_json()==before
+
+
+def test_hide_radial_key_preserves_ring_names_and_explanation():
+    mapping=pd.DataFrame({'gene_id':['a'],'class':['Energy'],'subclass':['ATP']})
+    values=pd.DataFrame({'gene_id':['a'],'log2FoldChange':[2.],'padj':[.01]})
+    summary,_=summarize([('T1',values)],mapping,.05,.5)
+    fig,_=format_figure(radial_figure(summary),ExportStyle(legend=False))
+    assert fig.layout.showlegend is False
+    assert any(a.name=='ring_legend_0' for a in fig.layout.annotations)
+    assert any('percentage of measured' in a.text for a in fig.layout.annotations)
+    assert not any(str(a.name).startswith('radial_color_key') for a in fig.layout.annotations)
+
+
+def test_bulk_export_applies_legend_to_every_figure_and_reuses_preview():
+    style=ExportStyle(format='html',legend=False,legend_position='bottom_left',legend_title='Response')
+    source=example();preview=render_artifact(source,style)
+    sources=[{'key':str(i),'label':'Panel '+str(i),'figure':source} for i in range(2)]
+    with zipfile.ZipFile(io.BytesIO(export_zip(sources,style,'0',preview))) as z:
+        assert z.read('01_Panel_0.html')==preview.content
+        assert b'"showlegend":false' in z.read('02_Panel_1.html')
+        settings=json.loads(z.read('export_settings.json'))['appearance']
+        assert settings['legend'] is False and settings['legend_title']=='Response'
+
+
+@pytest.mark.parametrize('legacy',[False,True])
+def test_radial_custom_colors_have_only_one_matching_legend(legacy):
+    mapping=pd.DataFrame({'gene_id':['a','b'],'class':['Energy','Energy'],'subclass':['ATP','ATP']})
+    values=pd.DataFrame({'gene_id':['a','b'],'log2FoldChange':[2.,-2.],'padj':[.01,.01]})
+    summary,_=summarize([('T1',values)],mapping,.05,.5)
+    source=radial_figure(summary)
+    if legacy:
+        for a in source.layout.annotations:
+            if str(a.name).startswith('radial_color_key'):a.name=None
+        for shape in source.layout.shapes:
+            if shape.type=='rect':shape.name=None
+    before=source.to_json()
+    style=ExportStyle(legend_position='center',series=(('Higher','#00AA55','Increased'),('Lower','#AA00CC','Decreased')))
+    fig,_=format_figure(source,style)
+    assert source.to_json()==before
+    assert not any(shape.type=='rect' for shape in fig.layout.shapes)
+    assert not any(a.text in ('Higher','Lower','<b>Ring bars</b>') for a in fig.layout.annotations)
+    entries=[t for t in fig.data if t.showlegend]
+    assert [(t.name,t.fillcolor,t.line.color) for t in entries]==[('Increased','#00AA55','#00AA55'),('Decreased','#AA00CC','#AA00CC')]
+    assert any(a.name=='ring_legend_0' for a in fig.layout.annotations)

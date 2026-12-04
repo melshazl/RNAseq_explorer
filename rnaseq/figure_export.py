@@ -34,6 +34,17 @@ class ExportStyle:
     grid:bool=True
     legend:bool=True
     legend_position:str='below'
+    legend_orientation:str='auto'
+    legend_title:str=''
+    legend_x:float=1
+    legend_y:float=1
+    legend_xanchor:str='right'
+    legend_yanchor:str='top'
+    legend_text_color:str='#17202A'
+    legend_background:str='#FFFFFF'
+    legend_background_opacity:float=.9
+    legend_border_color:str='#D7DEE6'
+    legend_border_width:float=0
     point_pt:float=3
     opacity:float=.7
     line_pt:float=.6
@@ -111,10 +122,58 @@ def format_figure(source,style):
     if style.title:title['text']=style.title
     title.update(font=dict(size=style.title_pt*pt,family=style.family),x=.5,xanchor='center',y=.99,yanchor='top')
     layout['margin']=dict(l=round(style.margin_left_mm*mm),r=round(style.margin_right_mm*mm),t=round(style.margin_top_mm*mm),b=round(style.margin_bottom_mm*mm))
-    layout['showlegend']=style.legend and not radial
-    legend=layout.setdefault('legend',{});legend['font']=dict(size=style.legend_pt*pt,family=style.family)
-    places={'below':dict(orientation='h',x=0,y=-.16,xanchor='left',yanchor='top'),'above':dict(orientation='h',x=0,y=1.05,xanchor='left',yanchor='bottom'),'right':dict(orientation='v',x=1.02,y=1,xanchor='left',yanchor='top'),'inside':dict(orientation='v',x=.99,y=.99,xanchor='right',yanchor='top')}
+    layout['showlegend']=style.legend
+    legend=layout.setdefault('legend',{})
+    places={
+        'below':dict(orientation='h',x=0,y=-.16,xanchor='left',yanchor='top'),
+        'above':dict(orientation='h',x=0,y=1.05,xanchor='left',yanchor='bottom'),
+        'right':dict(orientation='v',x=1.02,y=1,xanchor='left',yanchor='top'),
+        'left':dict(orientation='v',x=-.02,y=1,xanchor='right',yanchor='top'),
+        'inside':dict(orientation='v',x=.99,y=.99,xanchor='right',yanchor='top'),
+        'top_left':dict(orientation='v',x=.01,y=.99,xanchor='left',yanchor='top'),
+        'bottom_left':dict(orientation='v',x=.01,y=.01,xanchor='left',yanchor='bottom'),
+        'bottom_right':dict(orientation='v',x=.99,y=.01,xanchor='right',yanchor='bottom'),
+        'center':dict(orientation='v',x=.54,y=.60,xanchor='left',yanchor='top'),
+        'custom':dict(orientation='v',x=style.legend_x,y=style.legend_y,xanchor=style.legend_xanchor,yanchor=style.legend_yanchor),
+    }
     legend.update(places[style.legend_position])
+    if style.legend_orientation!='auto':legend['orientation']=style.legend_orientation
+    rgb=tuple(int(style.legend_background[i:i+2],16) for i in (1,3,5))
+    legend.update(font=dict(size=style.legend_pt*pt,family=style.family,color=style.legend_text_color),
+                  title=dict(text=html.escape(style.legend_title),font=dict(size=style.legend_pt*pt,family=style.family,color=style.legend_text_color)),
+                  bgcolor=f'rgba({rgb[0]},{rgb[1]},{rgb[2]},{style.legend_background_opacity})',
+                  bordercolor=style.legend_border_color,borderwidth=style.legend_border_width)
+    if radial:
+        # The on-screen radial key uses annotations. Exports use a movable native
+        # legend, while preserving the ring names and measurement explanation.
+        # Cached figures created before the movable legend was added have no
+        # names on their two rectangular swatches. Recognize their adjacent
+        # labels by geometry as well, so those fixed-color keys cannot survive
+        # alongside the new trace-linked legend after a deployment.
+        swatches=[shape for shape in layout.get('shapes',[]) if shape.get('type')=='rect']
+        def old_key_label(annotation):
+            if str(annotation.get('name','')).startswith('radial_color_key'):return True
+            if annotation.get('text')=='<b>Ring bars</b>':return True
+            for swatch in swatches:
+                x,y=annotation.get('x'),annotation.get('y')
+                if isinstance(x,(int,float)) and isinstance(y,(int,float)):
+                    if abs(x-(swatch['x1']+.13))<1e-6 and abs(y-(swatch['y0']+swatch['y1'])/2)<1e-6:return True
+            return False
+        layout['annotations']=[a for a in layout.get('annotations',[]) if not old_key_label(a)]
+        layout['shapes']=[a for a in layout.get('shapes',[]) if a.get('type')!='rect' and not str(a.get('name','')).startswith('radial_color_key')]
+        seen=set()
+        for trace in spec.get('data',[]):
+            name=trace.get('name','')
+            trace['showlegend']=bool(name) and name not in seen
+            seen.add(name)
+    if style.legend and style.legend_position in ('right','left'):
+        names=[str(t.get('name','')) for t in spec.get('data',[]) if t.get('showlegend',True)]
+        space=math.ceil(min(width*.35,max([len(n) for n in names] or [5])*style.legend_pt*pt*.55+24))
+        edge='r' if style.legend_position=='right' else 'l'
+        layout['margin'][edge]=max(layout['margin'][edge],space)
+    if style.legend and style.legend_position in ('below','above'):
+        edge='b' if style.legend_position=='below' else 't'
+        layout['margin'][edge]=max(layout['margin'][edge],math.ceil(style.legend_pt*pt+35))
     annotations=layout.setdefault('annotations',[])
     new_drawable=max(1,min(width-layout['margin']['l']-layout['margin']['r'],height-layout['margin']['t']-layout['margin']['b']))
     radial_scale=new_drawable/old_drawable*style.radial_label_scale/100
@@ -124,17 +183,6 @@ def format_figure(source,style):
         font=a.setdefault('font',{});old=float(font.get('size',typical))
         font.update(size=old*radial_scale if radial else style.annotation_pt*pt*min(1.5,max(.65,old/typical)),family=style.family)
     rename={row[0]:(row[1],row[2]) for row in style.series}
-    if radial:
-        for annotation in annotations:
-            text=str(annotation.get('text',''))
-            if '<b>' in text:continue
-            plain=html.unescape(text.replace('<br>',' '))
-            for name,(color,label) in rename.items():
-                if plain==html.unescape(name) and label:annotation['text']='<br>'.join(html.escape(v) for v in textwrap.wrap(label,23))
-        names=list(dict.fromkeys(t.get('name','') for t in spec.get('data',[])))
-        swatches=[shape for shape in layout.get('shapes',[]) if shape.get('type')=='rect']
-        for name,swatch in zip(names,swatches):
-            if name in rename and rename[name][0]:swatch['fillcolor']=rename[name][0]
     for trace in spec.get('data',[]):
         name=trace.get('name','')
         color,label=rename.get(name,(None,None))
