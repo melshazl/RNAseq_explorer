@@ -1,4 +1,4 @@
-import io,json,zipfile
+import io,zipfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -50,10 +50,9 @@ def render_figure(fig,title,style,data,details=None,inspection=None):
         with zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as z:
             z.writestr("plot_coordinates.csv",csv_bytes(plot_coordinates(fig)))
             z.writestr("plot_data.csv",plot_csv_bytes(complete_data()))
-            z.writestr("settings.json",json.dumps(record,indent=2,default=str))
             if details is not None:z.writestr("gene_membership.csv",csv_bytes(details))
         return bundle.getvalue()
-    st.download_button("Download plot data and settings (ZIP)",build_bundle,"plot_data.zip","application/zip",on_click="ignore")
+    st.download_button("Download plot data (ZIP)",build_bundle,"plot_data.zip","application/zip",on_click="ignore")
     from .export_ui import export_editor_button
     export_editor_button([{'key':'radial','label':'Radial map','figure':fig,'data':data,'extra_data':{'gene_membership':details} if details is not None else None,'plot_settings':record}],st.session_state.get('active_view_key','radial'),record)
 

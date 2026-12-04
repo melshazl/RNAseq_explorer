@@ -1,7 +1,7 @@
 """Pure figure formatting and exact-artifact exports; source data stay unchanged."""
 from dataclasses import dataclass,asdict
 from functools import lru_cache
-import base64,copy,hashlib,io,json,math,re,threading,zipfile,textwrap,html
+import base64,copy,io,math,re,threading,zipfile,textwrap,html
 import numpy as np
 import plotly.graph_objects as go
 
@@ -76,7 +76,34 @@ def numeric(values):
 
 
 def radial_plot(spec):
-    return spec.get('layout',{}).get('xaxis',{}).get('visible') is False and bool(spec.get('layout',{}).get('shapes'))
+    layout=spec.get('layout',{})
+    metadata=layout.get('meta') or {}
+    if isinstance(metadata,dict) and (metadata.get('radial_plot') or 'radial_inspection_regions' in metadata):return True
+    if any(a.get('name')=='ring_legend_heading' or a.get('text')=='<b>Rings / time points</b>' for a in layout.get('annotations',[])):return True
+    return layout.get('xaxis',{}).get('visible') is False and bool(layout.get('shapes'))
+
+
+def _sync_radial_inner_key(spec):
+    """Read final bar colors/labels directly so the inner key cannot diverge."""
+    layout=spec['layout'];bars={}
+    for i,trace in enumerate(spec.get('data',[])):
+        metadata=trace.get('meta') or {}
+        direction=metadata.get('radial_direction') if isinstance(metadata,dict) else None
+        if direction not in ('higher','lower'):direction='higher' if i%2==0 else 'lower'
+        bars.setdefault(direction,trace)
+        trace['showlegend']=False
+    layout['showlegend']=False
+    swatches=[shape for shape in layout.get('shapes',[]) if shape.get('type')=='rect']
+    for i,swatch in enumerate(swatches):
+        trace=bars.get('higher' if i==0 else 'lower')
+        if trace is None:continue
+        swatch['fillcolor']=trace.get('fillcolor') or trace.get('line',{}).get('color') or swatch.get('fillcolor')
+        for annotation in layout.get('annotations',[]):
+            x,y=annotation.get('x'),annotation.get('y')
+            adjacent=isinstance(x,(int,float)) and isinstance(y,(int,float)) and abs(x-(swatch['x1']+.13))<1e-6 and abs(y-(swatch['y0']+swatch['y1'])/2)<1e-6
+            if annotation.get('name')=='radial_color_key_label_'+str(i) or adjacent:
+                label=html.unescape(str(trace.get('name','')))
+                annotation['text']='<br>'.join(html.escape(v) for v in textwrap.wrap(label,23))
 
 
 def _bounds(spec,letter,style,volcano):
@@ -144,34 +171,18 @@ def format_figure(source,style):
                   bgcolor=f'rgba({rgb[0]},{rgb[1]},{rgb[2]},{style.legend_background_opacity})',
                   bordercolor=style.legend_border_color,borderwidth=style.legend_border_width)
     if radial:
-        # The on-screen radial key uses annotations. Exports use a movable native
-        # legend, while preserving the ring names and measurement explanation.
-        # Cached figures created before the movable legend was added have no
-        # names on their two rectangular swatches. Recognize their adjacent
-        # labels by geometry as well, so those fixed-color keys cannot survive
-        # alongside the new trace-linked legend after a deployment.
-        swatches=[shape for shape in layout.get('shapes',[]) if shape.get('type')=='rect']
-        def old_key_label(annotation):
-            if str(annotation.get('name','')).startswith('radial_color_key'):return True
-            if annotation.get('text')=='<b>Ring bars</b>':return True
-            for swatch in swatches:
-                x,y=annotation.get('x'),annotation.get('y')
-                if isinstance(x,(int,float)) and isinstance(y,(int,float)):
-                    if abs(x-(swatch['x1']+.13))<1e-6 and abs(y-(swatch['y0']+swatch['y1'])/2)<1e-6:return True
-            return False
-        layout['annotations']=[a for a in layout.get('annotations',[]) if not old_key_label(a)]
-        layout['shapes']=[a for a in layout.get('shapes',[]) if a.get('type')!='rect' and not str(a.get('name','')).startswith('radial_color_key')]
-        seen=set()
-        for trace in spec.get('data',[]):
-            name=trace.get('name','')
-            trace['showlegend']=bool(name) and name not in seen
-            seen.add(name)
-    if style.legend and style.legend_position in ('right','left'):
+        # Keep the original inner key. Its swatches and text must use the same
+        # series settings as the bars, including older unnamed cached figures.
+        layout['showlegend']=False
+        layout.setdefault('xaxis',{})['visible']=False
+        layout.setdefault('yaxis',{})['visible']=False
+        for trace in spec.get('data',[]):trace['showlegend']=False
+    if not radial and style.legend and style.legend_position in ('right','left'):
         names=[str(t.get('name','')) for t in spec.get('data',[]) if t.get('showlegend',True)]
         space=math.ceil(min(width*.35,max([len(n) for n in names] or [5])*style.legend_pt*pt*.55+24))
         edge='r' if style.legend_position=='right' else 'l'
         layout['margin'][edge]=max(layout['margin'][edge],space)
-    if style.legend and style.legend_position in ('below','above'):
+    if not radial and style.legend and style.legend_position in ('below','above'):
         edge='b' if style.legend_position=='below' else 't'
         layout['margin'][edge]=max(layout['margin'][edge],math.ceil(style.legend_pt*pt+35))
     annotations=layout.setdefault('annotations',[])
@@ -202,7 +213,9 @@ def format_figure(source,style):
             if kind=='bar' and trace.get('text') is not None:trace.setdefault('textfont',{}).update(size=style.annotation_pt*pt,family=style.family)
             trace['opacity']=style.opacity
             if color:trace.setdefault('marker',{})['color']=color
-    if radial:return go.Figure(spec),notes
+    if radial:
+        _sync_radial_inner_key(spec)
+        return go.Figure(spec),notes
     axis_space=(style.tick_pt+style.axis_pt)*pt+10
     legend_space=style.legend_pt*pt+8 if style.legend else 0
     if style.legend and style.legend_position=='below':layout['margin']['b']=max(layout['margin']['b'],math.ceil(axis_space+legend_space+8))
@@ -294,7 +307,7 @@ def render_artifact(source,style):
 
 
 def export_zip(sources,style,preview_key=None,preview=None,provenance=None):
-    stream=io.BytesIO();manifest={'appearance':asdict(style),'provenance':provenance or {},'figures':[]}
+    stream=io.BytesIO()
     with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED) as z:
         for i,source in enumerate(sources,1):
             artifact=preview if source['key']==preview_key and preview is not None else render_artifact(source['figure'],style)
@@ -306,6 +319,4 @@ def export_zip(sources,style,preview_key=None,preview=None,provenance=None):
                 styled,_=format_figure(source['figure'],style)
                 exported=figure_data(styled,data,title=source['label'],key=source['key'],kind=source.get('plot_settings',{}).get('kind',''),settings={'appearance':asdict(style),'analysis':source.get('plot_settings',{}),'provenance':provenance or {}},extra=source.get('extra_data'))
                 z.writestr(stem+'_data.csv',csv_bytes(exported))
-            manifest['figures'].append({'key':source['key'],'label':source['label'],'sha256':hashlib.sha256(artifact.content).hexdigest(),'notes':artifact.notes})
-        z.writestr('export_settings.json',json.dumps(manifest,indent=2,default=str))
     return stream.getvalue()

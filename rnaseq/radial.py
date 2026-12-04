@@ -160,7 +160,7 @@ def radial_figure(summary,higher='#2980B9',lower='#C0392B',names=('Higher','Lowe
                     rotation=np.degrees(angle)%360
                     if 90<rotation<270:rotation-=180
                     annotate(np.sin(angle)*r,np.cos(angle)*r,f'<b>{percent:.0f}%</b>',size=max(8,11-len(times)*.2),textangle=rotation,bgcolor='rgba(255,255,255,.9)',borderpad=0)
-            fig.add_trace(go.Scatter(x=xs,y=ys,mode='lines',fill='toself',fillcolor=color,line=dict(color='white',width=.3),name=esc(name),legendgroup=name,showlegend=False,customdata=custom,hoveron='fills+points',hovertemplate='%{customdata[0]}<br>%{customdata[1]} / %{customdata[2]}<br>Measured genes: %{customdata[3]}<br>Selected: %{customdata[4]:.1f}%<extra>'+esc(name)+'</extra>'))
+            fig.add_trace(go.Scatter(x=xs,y=ys,mode='lines',fill='toself',fillcolor=color,line=dict(color='white',width=.3),name=esc(name),legendgroup=name,meta={'radial_direction':'higher' if direction<0 else 'lower'},showlegend=False,customdata=custom,hoveron='fills+points',hovertemplate='%{customdata[0]}<br>%{customdata[1]} / %{customdata[2]}<br>Measured genes: %{customdata[3]}<br>Selected: %{customdata[4]:.1f}%<extra>'+esc(name)+'</extra>'))
         badge=labels[time][0]
         annotate(0,bottoms[time]+thickness/2,'<b>'+esc(badge)+'</b>',size=13,bgcolor='white',bordercolor='#AAB3BC',borderwidth=1,borderpad=2,name='ring_badge_'+str(ti))
     # Colored parent arcs, with upright text following each band.
@@ -217,5 +217,5 @@ def radial_figure(summary,higher='#2980B9',lower='#C0392B',names=('Higher','Lowe
         annotate(right+.4,yy,label,size=11,xanchor='left',name='radial_color_key_label_'+str(i))
     annotate(right,top-2.3,'Bar height and label =<br>percentage of measured genes<br>in the selected direction.<br><br>Missing measurements are<br>unavailable, not zero response.',size=10,xanchor='left',yanchor='top')
     fig.update_layout(shapes=shapes,annotations=annotations,template='plotly_white',separators='.,',width=canvas_width,height=canvas_height,title=dict(text=esc(title),x=.5,xanchor='center',font=dict(size=23,color='#17202A')),margin=dict(l=90,r=90,t=100,b=60),showlegend=False,hovermode='closest',xaxis=dict(visible=False,range=[-limit,limit],constrain='domain'),yaxis=dict(visible=False,range=[-limit,limit],scaleanchor='x',scaleratio=1),plot_bgcolor='white',paper_bgcolor='white')
-    fig.update_layout(meta={'radial_inspection_regions':inspection_regions})
+    fig.update_layout(meta={'radial_plot':True,'radial_inspection_regions':inspection_regions})
     return fig

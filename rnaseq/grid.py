@@ -1,7 +1,7 @@
 """Equal-sized scientific comparison panels and reproducible exports."""
 from dataclasses import dataclass
 from copy import deepcopy
-import base64,io,json,math,re,textwrap,zipfile
+import base64,io,math,re,textwrap,zipfile
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -193,15 +193,12 @@ def figure_bytes(fig,fmt,dpi=150):
     return data
 
 def selection_bundle(panels,grid,dims,fmt='html',dpi=150,include_grid=True,include_individual=True,provenance=None):
-    stream=io.BytesIO();manifest={"layout":dims,"format":fmt,"dpi":dpi,"panels":[],"provenance":provenance or {}}
+    stream=io.BytesIO()
     with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED) as archive:
         if include_grid:archive.writestr('selection_grid.'+fmt,figure_bytes(grid,fmt,dpi))
         for i,panel in enumerate(panels,1):
             stem=f'{i:02d}_'+(re.sub(r'[^A-Za-z0-9_-]+','_',panel.label).strip('_')[:60] or 'panel')
             from .plot_data import panel_data,csv_bytes
             archive.writestr(stem+'_data.csv',csv_bytes(panel_data(panel)))
-            archive.writestr(stem+'_figure.json',panel.figure.to_json())
             if include_individual:archive.writestr(stem+'.'+fmt,figure_bytes(panel.figure,fmt,dpi))
-            manifest['panels'].append({"key":panel.key,"label":panel.label,"file_stem":stem,"settings":panel.settings,"width":panel.figure.layout.width,"height":panel.figure.layout.height})
-        archive.writestr('selection_settings.json',json.dumps(manifest,indent=2,default=str))
     return stream.getvalue()

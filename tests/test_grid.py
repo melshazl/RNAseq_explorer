@@ -1,4 +1,4 @@
-import io,json,zipfile
+import io,zipfile
 from pathlib import Path
 import unittest
 import numpy as np,pandas as pd
@@ -49,8 +49,7 @@ class GridTests(unittest.TestCase):
             self.assertIn('selection_grid.html',names)
             self.assertEqual(len([n for n in names if n.endswith('_data.csv')]),2)
             self.assertFalse(any(n.startswith('../') for n in names))
-            manifest=json.loads(z.read('selection_settings.json'))
-            self.assertEqual([p['key'] for p in manifest['panels']],['sample:a','sample:c'])
+            self.assertFalse(any(n.endswith('.json') for n in names))
             self.assertEqual(len([n for n in names if n.endswith('.html')]),3)
     def test_large_png_is_rejected_before_rendering(self):
         panels=sample_panels(self.matrix(),['a','b','c'],{},['g1'])

@@ -17,6 +17,7 @@ def test_export_dialog_previews_updates_and_keeps_source_view_unchanged():
     assert a.session_state.export_editor_preview['artifact'].content.startswith(b'\x89PNG')
     assert a.session_state.visible_plot_json==original
     assert any(x.label=='Download this preview' for x in a.get('download_button'))
+    assert not any('settings' in x.label.lower() for x in a.get('download_button'))
 
 def test_export_dialog_applies_form_settings():
     code="""import streamlit as st
@@ -37,6 +38,7 @@ figure_export_dialog([{'key':'one','label':'Test figure','figure':volcano(r.data
     assert any('points outside' in note for note in artifact.notes)
     assert a.session_state.export_editor_applied['style'].y_max==10
     assert any(x.label=='Download this preview' for x in a.get('download_button'))
+    assert not any('settings' in x.label.lower() for x in a.get('download_button'))
     # Large standalone Plotly HTML exceeds Chrome's data-URL navigation limit.
     next(x for x in a.selectbox if x.label=='File type').set_value('HTML')
     next(x for x in a.button if x.label=='Update preview').click().run()
@@ -78,3 +80,19 @@ figure_export_dialog([{'key':str(i),'label':'Panel '+str(i),'figure':volcano(r.d
     assert not a.exception and not a.error
     style=a.session_state.export_editor_applied['style']
     assert style.legend is False and style.legend_x==.25 and style.legend_title=='Response'
+
+
+def test_radial_export_keeps_original_inner_key_without_extra_legend_controls():
+    code="""import pandas as pd
+from rnaseq.radial import summarize,radial_figure
+from rnaseq.export_ui import figure_export_dialog
+m=pd.DataFrame({'gene_id':['a'],'class':['Energy'],'subclass':['ATP']})
+v=pd.DataFrame({'gene_id':['a'],'log2FoldChange':[2.],'padj':[.01]})
+summary,_=summarize([('T1',v)],m,.05,.5)
+figure_export_dialog([{'key':'radial','label':'Radial','figure':radial_figure(summary),'data':summary}],'radial-inner-key',{})
+"""
+    a=AppTest.from_string(code,default_timeout=45).run()
+    assert not a.exception and not a.error
+    assert not any(x.label=='Legend position' for x in a.selectbox)
+    assert any('original color key inside the circle' in x.value for x in a.info)
+    assert a.session_state.export_editor_preview['artifact'].content.startswith(b'\x89PNG')

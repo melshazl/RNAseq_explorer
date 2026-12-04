@@ -1,5 +1,5 @@
 from dataclasses import replace
-import io,json,zipfile,hashlib
+import io,zipfile
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -52,8 +52,8 @@ def test_png_dimensions_dpi_and_exact_preview_reuse_in_zip():
     zipped=export_zip([{'key':'one','label':'Test','figure':source,'data':pd.DataFrame({'id':[1]})}],style,'one',artifact)
     with zipfile.ZipFile(io.BytesIO(zipped)) as z:
         assert z.read('01_Test.png')==artifact.content
-        record=json.loads(z.read('export_settings.json'))
-        assert record['figures'][0]['sha256']==hashlib.sha256(artifact.content).hexdigest()
+        assert not any(n.endswith('.json') for n in z.namelist())
+        assert '01_Test_data.csv' in z.namelist()
 
 
 @pytest.mark.parametrize('fmt',['svg','jpeg','tiff','html'])
@@ -78,7 +78,7 @@ def test_radial_geometry_is_preserved_in_export():
     source=radial_figure(summary);fig,notes=format_figure(source,ExportStyle(width_cm=16,height_cm=16))
     assert list(fig.layout.xaxis.range)==list(source.layout.xaxis.range)
     assert list(fig.layout.yaxis.range)==list(source.layout.yaxis.range)
-    assert len(fig.layout.shapes)==len(source.layout.shapes)-2
+    assert len(fig.layout.shapes)==len(source.layout.shapes)
     assert fig.layout.yaxis.scaleanchor=='x'
     assert not notes
 
@@ -108,9 +108,9 @@ def test_radial_bar_colors_and_labels_match_the_center_legend():
     source=radial_figure(summary)
     fig,_=format_figure(source,ExportStyle(series=(('Higher','#00FF00','Up'),('Lower','#FF0000','Down'))))
     assert fig.data[0].name=='Up' and fig.data[0].fillcolor=='#00FF00'
-    assert fig.layout.showlegend and fig.data[0].showlegend
-    assert not any(str(a.name).startswith('radial_color_key') for a in fig.layout.annotations)
-    assert not any(s.type=='rect' for s in fig.layout.shapes)
+    assert not fig.layout.showlegend
+    assert any(a.text=='Up' for a in fig.layout.annotations)
+    assert [s.fillcolor for s in fig.layout.shapes if s.type=='rect']==['#00FF00','#FF0000']
 
 
 @pytest.mark.parametrize('position',['below','above','left','right','inside','top_left','bottom_left','bottom_right','center','custom'])
@@ -126,7 +126,7 @@ def test_legend_positions_and_source_data_are_preserved(position):
     assert source.to_json()==before
 
 
-def test_hide_radial_key_preserves_ring_names_and_explanation():
+def test_radial_inner_key_is_retained_even_with_old_hidden_extra_legend_setting():
     mapping=pd.DataFrame({'gene_id':['a'],'class':['Energy'],'subclass':['ATP']})
     values=pd.DataFrame({'gene_id':['a'],'log2FoldChange':[2.],'padj':[.01]})
     summary,_=summarize([('T1',values)],mapping,.05,.5)
@@ -134,7 +134,7 @@ def test_hide_radial_key_preserves_ring_names_and_explanation():
     assert fig.layout.showlegend is False
     assert any(a.name=='ring_legend_0' for a in fig.layout.annotations)
     assert any('percentage of measured' in a.text for a in fig.layout.annotations)
-    assert not any(str(a.name).startswith('radial_color_key') for a in fig.layout.annotations)
+    assert any(a.name=='radial_color_key_heading' for a in fig.layout.annotations)
 
 
 def test_bulk_export_applies_legend_to_every_figure_and_reuses_preview():
@@ -144,8 +144,7 @@ def test_bulk_export_applies_legend_to_every_figure_and_reuses_preview():
     with zipfile.ZipFile(io.BytesIO(export_zip(sources,style,'0',preview))) as z:
         assert z.read('01_Panel_0.html')==preview.content
         assert b'"showlegend":false' in z.read('02_Panel_1.html')
-        settings=json.loads(z.read('export_settings.json'))['appearance']
-        assert settings['legend'] is False and settings['legend_title']=='Response'
+        assert not any(n.endswith('.json') for n in z.namelist())
 
 
 @pytest.mark.parametrize('legacy',[False,True])
@@ -163,8 +162,26 @@ def test_radial_custom_colors_have_only_one_matching_legend(legacy):
     style=ExportStyle(legend_position='center',series=(('Higher','#00AA55','Increased'),('Lower','#AA00CC','Decreased')))
     fig,_=format_figure(source,style)
     assert source.to_json()==before
-    assert not any(shape.type=='rect' for shape in fig.layout.shapes)
-    assert not any(a.text in ('Higher','Lower','<b>Ring bars</b>') for a in fig.layout.annotations)
-    entries=[t for t in fig.data if t.showlegend]
-    assert [(t.name,t.fillcolor,t.line.color) for t in entries]==[('Increased','#00AA55','#00AA55'),('Decreased','#AA00CC','#AA00CC')]
+    assert [shape.fillcolor for shape in fig.layout.shapes if shape.type=='rect']==['#00AA55','#AA00CC']
+    assert any(a.text=='<b>Ring bars</b>' for a in fig.layout.annotations)
+    assert any(a.text=='Increased' for a in fig.layout.annotations)
+    assert any(a.text=='Decreased' for a in fig.layout.annotations)
+    assert not fig.layout.showlegend and not any(t.showlegend for t in fig.data)
+    assert [(t.name,t.fillcolor,t.line.color) for t in fig.data]==[('Increased','#00AA55','#00AA55'),('Decreased','#AA00CC','#AA00CC')]
     assert any(a.name=='ring_legend_0' for a in fig.layout.annotations)
+
+
+@pytest.mark.parametrize('metadata',[True,False])
+def test_radial_key_updates_even_if_axis_visibility_was_changed(metadata):
+    mapping=pd.DataFrame({'gene_id':['a','b'],'class':['Energy','Energy'],'subclass':['ATP','ATP']})
+    values=pd.DataFrame({'gene_id':['a','b'],'log2FoldChange':[2.,-2.],'padj':[.01,.01]})
+    summary,_=summarize([('T1',values),('T2',values),('T3',values)],mapping,.05,.5)
+    source=radial_figure(summary)
+    source.layout.xaxis.visible=True
+    if not metadata:source.layout.meta=None
+    style=ExportStyle(series=(('Higher','#1E9128','Higher'),('Lower','#1C3991','Lower')))
+    fig,_=format_figure(source,style)
+    assert not fig.layout.showlegend
+    assert [s.fillcolor for s in fig.layout.shapes if s.type=='rect']==['#1E9128','#1C3991']
+    assert [t.fillcolor for t in fig.data]==['#1E9128','#1C3991']*3
+    assert any(a.text=='<b>Ring bars</b>' for a in fig.layout.annotations)
