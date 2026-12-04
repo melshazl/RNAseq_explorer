@@ -1,7 +1,0 @@
-sample_id,condition,biological_sample_id,cultivation_id,time
-sample_control_C1,control,culture_1_T1,culture_1,T1
-sample_control_C2,control,culture_2_T1,culture_2,T1
-sample_control_C3,control,culture_3_T1,culture_3,T1
-sample_treated_C1,treated,culture_4_T1,culture_4,T1
-sample_treated_C2,treated,culture_5_T1,culture_5,T1
-sample_treated_C3,treated,culture_6_T1,culture_6,T1
