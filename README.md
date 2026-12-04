@@ -1,5 +1,7 @@
 # RNA-seq explorer
 
+Current release: **1.0.1**. The sidebar shows the loaded release number. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for changes.
+
 A Streamlit app for exploring differential gene expression and normalized RNA-seq measurements. It accepts Microsynth-style result tables and equivalent tables from other providers. No experimental measurements are bundled or loaded automatically.
 
 ## What it does
@@ -112,6 +114,8 @@ python -m pytest tests -q
 Tests use synthetic data. Optional external integration tests run only when their fixture paths are explicitly supplied through `RNA_SEQ_ANNOTATED_TEST_ROOT` or `RNA_SEQ_DELIVERY_TEST_ROOT`. Private fixtures are not part of this repository. GitHub Actions checks a fresh Python 3.12 installation on Linux and Windows; publishing the workflow does not imply it has already run on GitHub.
 
 See [TEST_REPORT.md](TEST_REPORT.md) for the release checks and their limits. `scripts/build_release.py` builds a clean source folder and ZIP from an explicit file list and verifies their checksums.
+
+Release checksums ignore CRLF/LF line-ending differences in text files; binary files are checked byte for byte. After intentionally editing files listed in `RELEASE_MANIFEST.json`, run `python scripts/refresh_manifest.py` in the repository folder and commit the updated manifest with your changes.
 
 Text locations: `app.py` for navigation/sidebar labels; `rnaseq/pages.py` for Start here; `load_ui.py` and `workflow_guide.py` for uploads; `methods.py` for calculations/references; `explore.py`, `radial_ui.py` and `export_ui.py` for plot controls. Source files use UTF-8.
 

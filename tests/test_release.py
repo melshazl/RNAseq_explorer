@@ -43,6 +43,46 @@ def test_example_downloads_and_hosting_dependencies_exist():
 def test_release_manifest_matches_all_packaged_files_when_present():
     manifest=ROOT/'RELEASE_MANIFEST.json'
     if not manifest.exists():pytest.skip('Manifest is generated when the source release is built')
-    import hashlib
-    for name,digest in json.loads(manifest.read_text())['files'].items():
-        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
+    from rnaseq.release_integrity import CHECKSUM_FORMAT,release_digest
+    record=json.loads(manifest.read_text(encoding='utf-8'))
+    from rnaseq.version import VERSION
+    assert record['release']==VERSION
+    assert record['checksum_format']==CHECKSUM_FORMAT
+    for name,digest in record['files'].items():
+        assert release_digest((ROOT/name).read_bytes(),name)==digest,name
+
+
+@pytest.mark.parametrize('name',['.gitattributes','.gitignore','.python-version','app.py','start_app.bat','examples/table.tsv','README.md'])
+def test_text_checksums_accept_git_line_endings_but_reject_content_edits(name):
+    from rnaseq.release_integrity import release_digest
+    lf=b'first line\nsecond line\n'
+    crlf=lf.replace(b'\n',b'\r\n')
+    assert release_digest(lf,name)==release_digest(crlf,name)
+    assert release_digest(lf,name)!=release_digest(lf.replace(b'second',b'changed'),name)
+    assert release_digest(lf,name)!=release_digest(lf+b' ',name)
+
+
+@pytest.mark.parametrize('name',['example.zip','image.png'])
+def test_binary_checksums_remain_byte_exact(name):
+    from rnaseq.release_integrity import release_digest
+    assert release_digest(b'a\r\nb',name)!=release_digest(b'a\nb',name)
+
+
+
+def test_release_update_discards_old_views_but_keeps_uploaded_data():
+    from rnaseq.version import VERSION,VIEW_CACHE_KEYS,prepare_view_state
+    uploaded=object()
+    state={'_app_release':'1.0.0','result':uploaded,'comparisons':[uploaded],'reference':'AM946981.2'}
+    state.update({key:'old view' for key in VIEW_CACHE_KEYS})
+    prepare_view_state(state)
+    assert state['result'] is uploaded and state['comparisons']==[uploaded]
+    assert state['reference']=='AM946981.2'
+    assert state['_app_release']==VERSION
+    assert not any(key in state for key in VIEW_CACHE_KEYS)
+
+
+def test_same_release_keeps_its_computed_views():
+    from rnaseq.version import VERSION,prepare_view_state
+    view=object();state={'_app_release':VERSION,'computed_views':view}
+    prepare_view_state(state)
+    assert state['computed_views'] is view

@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 from .figure_export import ExportStyle,Artifact,render_artifact,export_zip,radial_plot
 from .performance import fingerprint
+from .version import EXPORT_REVISION
 
 
 def export_editor_button(sources,context,provenance=None):
@@ -197,7 +198,7 @@ def figure_export_dialog(sources,context,provenance):
                         series.append((str(row['Series']),str(row['Color']),str(row['Legend label'])))
                 style=ExportStyle(width_cm=width,height_cm=height,dpi=int(dpi),format=fmt.lower(),family=family,text_pt=base_pt,title_pt=title_pt,axis_pt=axis_pt,tick_pt=tick_pt,legend_pt=legend_pt,annotation_pt=annotation_pt,radial_label_scale=radial_scale,title=title,x_title=x_title,y_title=y_title,axis_mode=['all','focus','custom'][modes.index(mode)],focus_percent=percentile,x_min=_optional_number(x_min,'X minimum'),x_max=_optional_number(x_max,'X maximum'),y_min=_optional_number(y_min,'Y minimum'),y_max=_optional_number(y_max,'Y maximum'),x_scale=x_scale,y_scale=y_scale,symmetric_x=symmetric,grid=grid,legend=legend,legend_position=placement,legend_orientation=orientation,legend_title=legend_title,legend_x=legend_x,legend_y=legend_y,legend_xanchor=legend_xanchor,legend_yanchor=legend_yanchor,legend_text_color=legend_text_color,legend_background=legend_background,legend_background_opacity=legend_background_opacity,legend_border_color=legend_border_color,legend_border_width=legend_border_width,point_pt=point,opacity=opacity,line_pt=line,background=background,transparent=transparent,margin_left_mm=left,margin_right_mm=right,margin_top_mm=top,margin_bottom_mm=bottom,series=tuple(series))
             else:style=previous['style']
-            token=fingerprint(('inner-radial-key-v2',context,preview_key,asdict(style)))
+            token=fingerprint((EXPORT_REVISION,context,preview_key,asdict(style)))
             if not current or current['token']!=token:
                 with st.spinner('Rendering the exact download preview...'):artifact=render_artifact(source['figure'],style)
                 current={'context':context,'token':token,'artifact':artifact,'member':preview_key,'style':style,'filename':re.sub('[^A-Za-z0-9_.-]+','_',name).strip('.') or 'figure'}

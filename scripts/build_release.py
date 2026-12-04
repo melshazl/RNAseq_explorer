@@ -7,9 +7,13 @@ import re
 from pathlib import Path
 import shutil
 import zipfile
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from rnaseq.release_integrity import CHECKSUM_FORMAT,release_digest
+from rnaseq.version import VERSION
 
 ROOT=Path(__file__).resolve().parents[1]
-FILES=['app.py','README.md','TEST_REPORT.md','LITERATURE_REVIEW.md','LICENSING.md',
+FILES=['app.py','README.md','TEST_REPORT.md','LITERATURE_REVIEW.md','LICENSING.md','RELEASE_NOTES.md',
        'requirements.txt','requirements-lock.txt','requirements-dev.txt','packages.txt',
        '.python-version','.gitignore','.gitattributes','start_app.bat']
 DIRECTORIES=['app_pages','rnaseq','examples','tests','scripts','.streamlit','.github']
@@ -53,8 +57,8 @@ def build(output):
     for path in paths:
         name=path.relative_to(ROOT).as_posix();target=output/name
         target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,target)
-        hashes[name]=hashlib.sha256(target.read_bytes()).hexdigest()
-    manifest={'release':'1.0.0','python':'3.12','files':hashes,'licensing':'Pending institutional review'}
+        hashes[name]=release_digest(target.read_bytes(),name)
+    manifest={'checksum_format':CHECKSUM_FORMAT,'release':VERSION,'python':'3.12','files':hashes,'licensing':'Pending institutional review'}
     (output/'RELEASE_MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
     archive_path=output.with_suffix('.zip')
     with zipfile.ZipFile(archive_path,'w',zipfile.ZIP_DEFLATED) as archive:
@@ -62,8 +66,8 @@ def build(output):
             if path.is_file():archive.write(path,'rnaseq-explorer/'+path.relative_to(output).as_posix())
     with zipfile.ZipFile(archive_path) as archive:
         if archive.testzip() is not None:raise ValueError('Release archive integrity check failed')
-        for name,digest in hashes.items():
-            if hashlib.sha256(archive.read('rnaseq-explorer/'+name)).hexdigest()!=digest:raise ValueError('Archive differs: '+name)
+        for name in hashes:
+            if archive.read('rnaseq-explorer/'+name)!=(output/name).read_bytes():raise ValueError('Archive differs: '+name)
     print(json.dumps({'folder':str(output),'zip':str(archive_path),'files':len(hashes)+1,'sha256':hashlib.sha256(archive_path.read_bytes()).hexdigest()},indent=2))
 
 

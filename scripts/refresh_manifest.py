@@ -1,7 +1,10 @@
 """Refresh release checksums after intentional edits; never scan uploaded data."""
-import hashlib
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from rnaseq.release_integrity import CHECKSUM_FORMAT,release_digest
+from rnaseq.version import VERSION
 
 
 def refresh(root):
@@ -13,7 +16,9 @@ def refresh(root):
         path=(root/name).resolve()
         if not path.is_relative_to(root) or not path.is_file():
             raise ValueError('Missing or unsafe manifest file: '+name)
-        hashes[name]=hashlib.sha256(path.read_bytes()).hexdigest()
+        hashes[name]=release_digest(path.read_bytes(),name)
+    manifest['release']=VERSION
+    manifest['checksum_format']=CHECKSUM_FORMAT
     manifest['files']=hashes
     target.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
     print('Updated checksums for',len(hashes),'release files.')

@@ -1,41 +1,65 @@
 # Release validation
 
-Release: **1.0.0**, 4 December 2026. Runtime: **Python 3.12**, **Streamlit 1.68.0**. Licensing is pending institutional review.
+Release: **1.0.1**, 4 December 2026. Runtime: **Python 3.12**,
+**Streamlit 1.68.0**. Licensing is pending institutional review.
 
-## Clean installation and tests
+## Automated checks
 
-A new Python 3.12 environment was created independently of the development environment. The pinned runtime and test dependencies installed successfully, and `pip check` reported no broken requirements. Runtime pins include dependency extras; test-only tools are kept in requirements-dev.txt.
+The full suite passed from a fresh Git checkout: **204 tests passed,
+14 optional tests skipped, 10 subtests passed**. Browser checks passed for
+both app folders with the same three-table radial/export workflow.
 
-The full suite ran from a clean source copy outside the experimental project: **175 tests passed, 10 subtests passed, 14 optional tests skipped** in 73.71 seconds. Skipped tests depend on private/external fixtures that are intentionally absent from the release. They are enabled only by documented fixture environment variables. Type checking passed for the app, analysis modules and release builder.
+The release is checked from a fresh Git checkout as well as the working
+source. The suite covers input validation, annotation/class matching,
+calculations, plotting, exports and release integrity. Private fixture tests
+are optional and are not included in the public package. Source changes are
+type-checked against the pinned runtime.
 
-All 79 pinned runtime packages were available as Python 3.12 Linux-compatible wheels. The downloaded wheel archives passed ZIP integrity checks. This verifies package availability and archive integrity; it is not a native Linux runtime test.
+Release checksums normalize CRLF/LF differences in known text files and
+retain byte-exact checks for binaries. Tests confirm that content edits,
+including added whitespace, still change the checksum. Archive members are
+also compared byte for byte with their packaged source files.
 
 ## Running-app checks
 
-A separate localhost server ran the clean source copy using the new environment. The Streamlit agent API reported all four pages ready. Browser checks used only synthetic measurements and a synthetic GenBank reference and verified:
+Both source entrypoints are checked with synthetic analysis tables, sample
+metadata and a synthetic GenBank reference. The checks cover loading,
+results navigation, radial rendering and export behavior:
 
-- Reference upload, accession/organism verification and the required sidebar upload order.
-- Analysis-table and sample-list uploads, automatic navigation to results and a visible result heading.
-- Plotted data CSV download and a valid PNG from the figure export editor.
-- A custom functional mapping, radial rendering, bar inspection and the seven-column gene CSV.
-- Slice-dialog opening/cancellation and the processing page's corrected mathematical text.
+- Three uploaded comparison tables produce three radial rings.
+- Changing only the Higher/Lower colors updates bars and the original inner
+  legend. The radial figure has no additional legend.
+- The displayed PNG preview and downloaded PNG have identical bytes.
+- Settings-download buttons and separate settings files are absent.
+- Radial data ZIPs contain CSV tables; bulk exports contain figures and
+  underlying CSV data.
+- The sidebar identifies the loaded release as 1.0.1.
 
-No browser errors or new server warnings/tracebacks were observed. Generated Start-page and image-export renders were visually inspected. These checks used an isolated app browser, not desktop capture.
+Browser errors and server logs are reviewed. Rendering checks use an
+isolated browser, without desktop capture. Native widget labels and chart
+image/iframe descriptions are retained; this is not WCAG certification.
 
-## Source and content checks
+## Package consistency
 
-The release builder copies an explicit list of source, tests, documentation and required assets. It excludes private QA material, environments, caches, credentials and experimental datasets. Two unused example files are excluded. All expression examples shipped with the app are synthetic. Optional fixture paths are configurable rather than tied to a personal project directory.
+The two full source ZIPs are generated from the same clean release.
+Experiments, uploads, private QA output, Python caches and virtual
+environments are excluded. Both app folders share the same release files
+and manifest. The development folder may additionally retain local QA
+material, which is not packaged.
 
-Python sources parse, text files decode as UTF-8, structured tables have consistent columns, JSON parses and example ZIPs pass CRC checks. Each release includes a SHA-256 manifest, and ZIP members are verified against it. Git ignore rules and a Linux/Windows CI workflow are included. The workflow has not yet run on GitHub.
+## Scope and limits
 
-The copy review corrected damaged arrows/multiplication notation, a grammar error and an outdated warning; shortened redundant guidance; and aligned missing-data instructions with the two supported upload routes. Classification provenance, references and scientific limits remain explicit. No claim of independent biological validation has been added.
+The pinned dependencies were previously installed in a clean Python 3.12
+environment and passed pip check. The initial dependency audit verified
+79 compatible Linux wheels. These checks do not substitute for native
+Linux execution or the GitHub Actions results for the current commit.
 
-Display/input names were checked. Every runtime chart, table, editor, image and iframe call has an accessible description where supported. Default body text/background contrast is 12.66:1; white labels on the primary button are 4.96:1. This is a practical accessibility review, not WCAG certification. Framework data-grid accessibility limitations remain.
+The hosted entrypoint remains app.py with Python 3.12. Chromium/fonts,
+cloud resources and outbound NCBI access depend on the deployment host.
+The agent API is enabled only on private test servers, not in the shipped
+configuration.
 
-## Deployment scope and limits
-
-GitHub stores the code; a Streamlit host runs it. No repository was published and no Streamlit Community Cloud instance was deployed during this audit. Actual Linux execution, apt installation of Chromium/fonts, cloud resource limits, outbound NCBI access and the deployed host's access controls still need the host's deployment check. The included CI workflow is intended to exercise fresh Linux and Windows installs after upload.
-
-The hosted entry point is app.py; choose Python 3.12. requirements.txt installs the pinned runtime set, and packages.txt declares Chromium/fonts for image export. Do not enable the agent API on a public host. No API credentials are required by the app. An uploaded GenBank record supports offline reference verification.
-
-Built-in BL21 memberships are exploratory custom annotations. Passing software tests and matching IDs do not validate their biological assignments, experimental replication or provider model design. Review class memberships before scientific reporting. Licensing remains unassigned pending institutional review.
+Software checks do not establish biological replication, validate provider
+statistical models, or independently validate the built-in exploratory
+BL21 gene-class memberships. Scientific limits and references remain in
+the processing guide. No open-source license has been assigned.

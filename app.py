@@ -2,6 +2,8 @@
 import streamlit as st
 from rnaseq.reference_ui import reference_controls
 from rnaseq.class_mapping_ui import class_mapping_controls
+from rnaseq.version import VERSION,prepare_view_state
+prepare_view_state(st.session_state)
 st.set_page_config(layout="wide")
 st.markdown("""<style>
 [data-testid="stNumberInput"]{max-width:190px}
@@ -45,5 +47,5 @@ with st.sidebar:
     st.text_input("Reference accession used by your provider", value="AM946981.2", persist_state="session", key="reference", help="Use the reference that was used to assign reads. Changing it does not realign reads or transfer classes.")
     reference_controls()
     class_mapping_controls()
-    st.caption("Release 1.0.0 | 4 December 2026")
+    st.caption(f"Release {VERSION} | 4 December 2026")
 current.run()
